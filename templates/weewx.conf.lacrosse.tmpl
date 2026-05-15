@@ -1,0 +1,66 @@
+# WeeWX Konfiguration – LaCrosse (generiert von MeinWetter.jetzt Bridge)
+[Station]
+    location = MeinWetter Station
+    latitude = ${LATITUDE}
+    longitude = ${LONGITUDE}
+    altitude = ${ALTITUDE}, meter
+    station_type = CC3000
+    week_start = 0
+
+[CC3000]
+    driver = weewx.drivers.cc3000
+    port = /dev/ttyUSB0
+    polling_interval = 10
+
+[StdConvert]
+    target_unit = METRIC
+
+[StdCalibrate]
+    [[Corrections]]
+
+[StdQC]
+    [[MinMax]]
+        outTemp = -40, 60
+        barometer = 900, 1100
+
+[StdArchive]
+    archive_interval = ${INTERVAL}
+    record_generation = software
+    loop_hilo = True
+
+[StdTimeSynch]
+    clock_check = 14400
+    max_clock_error = 5
+
+[Engines]
+    [[WxEngine]]
+        service_list = weewx.engine.StdTimeSynch, weewx.engine.StdConvert, weewx.engine.StdCalibrate, weewx.engine.StdQC, weewx.engine.StdArchive, user.meinwetter_uploader.MeinWetterUploader, user.meinwetter_local_mqtt.MeinWetterLocalMQTT
+
+[MeinWetter]
+    config_path = /etc/meinwetter/config.json
+    ingest_url = https://meinwetter.jetzt
+
+[DataBindings]
+    [[wx_binding]]
+        database = archive_sqlite
+        table_name = archive
+        manager = weewx.manager.DaySummaryManager
+        schema = schemas.wview_extended.schema
+
+[Databases]
+    [[archive_sqlite]]
+        database_name = /tmp/weewx.sdb
+        database_type = SQLite
+
+[DatabaseTypes]
+    [[SQLite]]
+        driver = weedb.sqlite
+
+[StdReport]
+    SKIN_ROOT = /etc/weewx/skins
+    HTML_ROOT = /tmp/weewx/html
+    data_binding = wx_binding
+
+[Logging]
+    [[root]]
+        level = INFO
